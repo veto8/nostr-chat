@@ -1,5 +1,37 @@
-*.FASL
+# Backup / editor swap files
+*~
+~*
+#*#
+*#
+.#*
+*.swp
+*.swo
+*.tmp
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+.AppleDouble
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Common Lisp / SBCL
 *.fasl
+*.FASL
 *.lisp-temp
 *.dfsl
 *.pfsl
@@ -7,11 +39,14 @@
 *.p64fsl
 *.lx64fsl
 *.lx32fsl
-*.dx64fsl
-*.dx32fsl
-*.fx64fsl
-*.fx32fsl
-*.sx64fsl
-*.sx32fsl
-*.wx64fsl
-*.wx32fsl
+compiled/
+
+# C / NAppGUI build output
+build/
+dist/
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+*.app/

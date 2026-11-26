@@ -1,7 +1,9 @@
-TASK_ID="5"
-TASK_DESC="Remove compiled files"
+#!/bin/sh
+# id: 5
+# group: MAINTENANCE
+# desc: Remove compiled files
+. "$(dirname "$0")/lib.sh"
 
-task_5() {
-  find "$SYSTEMS_DIR" -type f \( -name '*.fasl' -o -name '*.lisp-temp' \) -delete
-  echo "Removed compiled files under $SYSTEMS_DIR"
-}
+enter
+find "$SYSTEMS_DIR" -type f \( -name '*.fasl' -o -name '*.lisp-temp' \) -delete
+echo "Removed compiled files under $SYSTEMS_DIR"

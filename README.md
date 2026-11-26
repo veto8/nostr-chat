@@ -21,7 +21,7 @@ later because it is the better daily-driver UI on macOS (native text input,
 WebView for note content, no X server) — but by then the protocol and command
 surface will already be proven.
 
-Run `./ask.sh` for the task menu. Tasks live in `ask.d/`; `env.sh` locates SBCL and Quicklisp.
+Run `./ask.sh` for the task menu. Tasks live in `ask.d/` with `# id:`, `# group:` and `# desc:` metadata, following the `mctext` runner pattern. `ask.d/lib.sh` locates SBCL and Quicklisp.
 
 Documents:
 

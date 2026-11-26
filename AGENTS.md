@@ -41,10 +41,12 @@ docs/              PLAN.md, ARCHITECTURE.md
 
 ## Task runner
 
-`./ask.sh` builds its menu from `ask.d/*.sh`. Each file sets `TASK_ID`,
-`TASK_DESC` and a `task_<id>` function. `env.sh` locates SBCL, Quicklisp and
-the nested `nostr-chat/` systems directory. Tasks: requirements, REPL, McCLIM
-frontend, compile, clean. The user runs the menu; the agent does not.
+`./ask.sh` follows the `mctext` pattern: it reads `# id:`, `# group:` and
+`# desc:` metadata from `ask.d/*.sh` (skipping `lib.sh`), groups tasks as SETUP,
+RUN and MAINTENANCE, and runs each task with `sh`. `ask.d/lib.sh` locates the
+project root, nested `nostr-chat/` systems directory, SBCL and Quicklisp.
+Tasks: requirements, REPL, McCLIM frontend, compile, clean. The user runs the
+menu; the agent does not.
 
 ## Workflow
 

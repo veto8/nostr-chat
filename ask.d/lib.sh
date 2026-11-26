@@ -1,11 +1,15 @@
-#!/usr/bin/env bash
+#!/bin/sh
 
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SYSTEMS_DIR="$PROJECT_DIR/nostr-chat"
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+SYSTEMS_DIR="$ROOT/nostr-chat"
 QL_SETUP="${QL_SETUP:-$HOME/quicklisp/setup.lisp}"
+CL_SOURCE_REGISTRY="$SYSTEMS_DIR//${CL_SOURCE_REGISTRY:+:$CL_SOURCE_REGISTRY}"
 
-export PROJECT_DIR SYSTEMS_DIR QL_SETUP
-export CL_SOURCE_REGISTRY="$SYSTEMS_DIR//${CL_SOURCE_REGISTRY:+:$CL_SOURCE_REGISTRY}"
+export ROOT SYSTEMS_DIR QL_SETUP CL_SOURCE_REGISTRY
+
+enter() {
+  cd "$ROOT" || exit 1
+}
 
 fail() {
   echo "ERROR: $*" >&2

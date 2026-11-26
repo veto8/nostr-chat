@@ -1,42 +1,94 @@
-#!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")"
-source ./env.sh
+#!/bin/sh
 
-declare -a TASK_IDS=()
-declare -a TASK_DESCS=()
+ROOT=$(cd "$(dirname "$0")" && pwd)
+TASKS_DIR="$ROOT/ask.d"
+. "$TASKS_DIR/lib.sh"
 
-for file in ask.d/*.sh; do
-  [ -e "$file" ] || continue
-  TASK_ID=""
-  TASK_DESC=""
-  source "$file"
-  TASK_IDS+=("$TASK_ID")
-  TASK_DESCS+=("$TASK_DESC")
-done
+task_meta() {
+  sed -n "s/^# $2: //p" "$1" | head -n1
+}
 
-task=""
-until [ "$task" = "0" ]; do
-  clear
-  echo "TaskID  Description"
-  for i in "${!TASK_IDS[@]}"; do
-    printf "%-7s %s\n" "${TASK_IDS[$i]}" "${TASK_DESCS[$i]}"
+task_id() {
+  task_meta "$1" id
+}
+
+group_rank() {
+  case "$1" in
+    SETUP) printf '1' ;;
+    RUN) printf '2' ;;
+    MAINTENANCE) printf '3' ;;
+    *) printf '4' ;;
+  esac
+}
+
+list_tasks() {
+  for f in "$TASKS_DIR"/*.sh; do
+    [ -f "$f" ] || continue
+    [ "${f##*/}" = "lib.sh" ] && continue
+    group=$(task_meta "$f" group)
+    printf '%s|%s|%s|%s|%s\n' "$(group_rank "$group")" "$(task_id "$f")" "$group" "$(task_meta "$f" desc)" "$f"
+  done | sort -t'|' -k1,1n -k2,2n
+}
+
+show_menu() {
+  printf "%s\n" '  ┌─────┬──────────────────────────────────────────────┐'
+  printf "%s\n" '  │  ID │ Description                                  │'
+  printf "%s\n" '  ├─────┼──────────────────────────────────────────────┤'
+  last_group=""
+  list_tasks | while IFS='|' read -r rank id group desc file; do
+    if [ "$group" != "$last_group" ]; then
+      [ -z "$last_group" ] || printf "%s\n" '  ├─────┼──────────────────────────────────────────────┤'
+      printf '  │     │ %-44s │\n' "$group"
+      last_group=$group
+    fi
+    printf '  │ %2s  │ %-44s │\n' "$id" "$desc"
   done
-  echo "0       Exit"
-  read -r -p "TaskID: " task
+  printf "%s\n" '  ├─────┼──────────────────────────────────────────────┤'
+  printf '  │ %2s  │ %-44s │\n' "0" "Exit"
+  printf "%s\n" '  └─────┴──────────────────────────────────────────────┘'
+}
+
+printf "\n  nostr-chat — Task Runner\n\n"
+
+while true; do
+  show_menu
+
+  printf "  Enter Task ID: "
+  read task || exit 0
+
+  if [ "$task" = "0" ]; then
+    printf "  Goodbye!\n"
+    exit 0
+  fi
+
+  task=${task#0}
   case "$task" in
-    0) break ;;
-    *)
-      found=0
-      for i in "${!TASK_IDS[@]}"; do
-        if [ "${TASK_IDS[$i]}" = "$task" ]; then
-          found=1
-          "task_${task//-/_}"
-          break
-        fi
-      done
-      [ "$found" = "1" ] || echo "Unknown task: $task"
+    ''|*[!0-9]*)
+      printf "  Unknown task: %s\n" "$task"
+      sleep 2
+      printf "\n"
+      continue
       ;;
   esac
-  read -r -p "Press Enter to continue..." _
+
+  task_file=""
+  for f in "$TASKS_DIR"/*.sh; do
+    [ -f "$f" ] || continue
+    [ "${f##*/}" = "lib.sh" ] && continue
+    if [ "$(task_id "$f")" = "$task" ]; then
+      task_file=$f
+      break
+    fi
+  done
+
+  if [ -n "$task_file" ]; then
+    sh "$task_file"
+    rc=$?
+    [ "$rc" -eq 0 ] || printf "  Task %s exited with code %s.\n" "$task" "$rc"
+  else
+    printf "  Unknown task: %s\n" "$task"
+  fi
+
+  sleep 2
+  printf "\n"
 done

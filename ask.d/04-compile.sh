@@ -1,12 +1,14 @@
-TASK_ID="4"
-TASK_DESC="Compile systems"
+#!/bin/sh
+# id: 4
+# group: MAINTENANCE
+# desc: Compile systems
+. "$(dirname "$0")/lib.sh"
 
-task_4() {
-  require_sbcl
-  require_quicklisp
-  require_systems
-  sbcl --non-interactive --load "$QL_SETUP" \
-    --eval '(asdf:compile-system "nostr-chat")' \
-    --eval '(asdf:compile-system "nostr-chat/mcclim")' \
-    --quit
-}
+enter
+require_sbcl
+require_quicklisp
+require_systems
+sbcl --non-interactive --load "$QL_SETUP" \
+  --eval '(asdf:compile-system "nostr-chat")' \
+  --eval '(asdf:compile-system "nostr-chat/mcclim")' \
+  --quit
